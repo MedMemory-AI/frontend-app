@@ -1,3 +1,4 @@
+// auth.ts
 import { api } from './request';
 
 export type LoginRequest = {

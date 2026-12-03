@@ -1,3 +1,4 @@
+// interceptors.ts
 import {
   AxiosError,
   AxiosInstance,
@@ -16,6 +17,13 @@ function isFormData(data: unknown): data is FormData {
 async function attachAccessToken(
   config: InternalAxiosRequestConfig,
 ): Promise<InternalAxiosRequestConfig> {
+  if (isFormData(config.data)) {
+    config.headers.delete('Content-Type');
+    config.transformRequest = [
+      (data) => data,
+    ];
+  }
+
   if (config.skipAuth) {
     return config;
   }
@@ -24,10 +32,6 @@ async function attachAccessToken(
 
   if (token) {
     config.headers.set('Authorization', `Bearer ${token}`);
-  }
-
-  if (isFormData(config.data)) {
-    config.headers.delete('Content-Type');
   }
 
   return config;

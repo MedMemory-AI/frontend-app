@@ -1,6 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AlertCircle, CheckCircle2, FilePlus, FileText, Upload, X } from 'lucide-react-native';
 
 import { uploadFiles } from '../../api';
@@ -60,8 +60,9 @@ export function UploadScreen() {
       }
 
       const asset = result.assets[0];
-      const mime = asset.mimeType ?? 'application/octet-stream';
-      
+      const mime = String(asset.mimeType ?? 'application/octet-stream');
+      const fileName = String(asset.name ?? 'document');
+
       let previewType: 'image' | 'pdf' | 'doc' = 'doc';
       if (mime.startsWith('image/')) {
         previewType = 'image';
@@ -69,10 +70,14 @@ export function UploadScreen() {
         previewType = 'pdf';
       }
 
-      const webFile = (asset as { file?: File }).file;
+      const webFile =
+        Platform.OS === 'web'
+          ? (asset as { file?: File }).file
+          : undefined;
+
       setSelectedFile({
-        uri: asset.uri,
-        name: asset.name ?? 'document',
+        uri: String(asset.uri),
+        name: fileName,
         type: mime,
         size: asset.size,
         previewType,
@@ -111,14 +116,19 @@ export function UploadScreen() {
     });
 
     try {
+      const filePayload =
+        Platform.OS === 'web' && selectedFile.webFile
+          ? selectedFile.webFile
+          : {
+              uri: String(selectedFile.uri),
+              name: String(selectedFile.name || 'document'),
+              type: String(selectedFile.type || 'application/octet-stream'),
+            };
+
       const response = await uploadFiles<UploadResponseData>(
         "/ingestion/upload/",
         {
-          file: selectedFile.webFile ?? {
-            uri: selectedFile.uri,
-            name: selectedFile.name,
-            type: selectedFile.type,
-          },
+          file: filePayload,
         },
         {
           headers: {
