@@ -32,13 +32,13 @@ export type MeProfileData = {
 };
 
 export async function loginRequest(payload: LoginRequest): Promise<AuthData> {
-  return api.post<AuthData>('/auth/login', payload, { skipAuth: true });
+  return api.post<AuthData>('/auth/login/', payload, { skipAuth: true });
 }
 
 export async function registerRequest(payload: RegisterRequest): Promise<AuthData> {
-  return api.post<AuthData>('/auth/register', payload, { skipAuth: true });
+  return api.post<AuthData>('/auth/register/', payload, { skipAuth: true });
 }
 
 export async function verifyOtpRequest(payload: VerifyOtpRequest): Promise<MeProfileData> {
-  return api.post<MeProfileData>('/auth/verify-otp', payload);
+  return api.post<MeProfileData>('/auth/verify-otp/', payload);
 }

@@ -112,7 +112,7 @@ export function UploadScreen() {
 
     try {
       const response = await uploadFiles<UploadResponseData>(
-        "/ingestion/upload",
+        "/ingestion/upload/",
         {
           file: selectedFile.webFile ?? {
             uri: selectedFile.uri,

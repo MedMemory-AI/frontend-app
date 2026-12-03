@@ -130,7 +130,7 @@ export const useChatStore = create<ChatStore>((set, get) => ({
     try {
       const token = await getAccessToken();
       const xhr = new XMLHttpRequest();
-      xhr.open('POST', `${API_BASE_URL}/chat/stream`);
+      xhr.open('POST', `${API_BASE_URL}/chat/stream/`);
       xhr.setRequestHeader('Content-Type', 'application/json');
       if (token) {
         xhr.setRequestHeader('Authorization', `Bearer ${token}`);

@@ -146,7 +146,7 @@ async function fetchTimeline(): Promise<TimelineItem[]> {
     return MOCK_TIMELINE_ENTRIES;
   }
 
-  const candidates = ['/timeline', '/records', '/ingestion/timeline'];
+  const candidates = ['/timeline/'];
   let lastError: unknown;
 
   for (const endpoint of candidates) {
