@@ -5,8 +5,6 @@ import {
   InternalAxiosRequestConfig,
 } from 'axios';
 
-import { useAuthStore } from '../stores';
-
 import { ApiError, parseApiError } from './errors';
 import { getAccessToken } from './tokenStorage';
 
@@ -37,11 +35,21 @@ async function attachAccessToken(
   return config;
 }
 
-async function handleUnauthorized(): Promise<void> {
-  await useAuthStore.getState().logout();
-}
+type Logout = () => Promise<void>;
+type AuthHandlers = {
+  onUnauthorized?: Logout;
+  pending?: Promise<void>;
+};
 
-export function setupInterceptors(client: AxiosInstance): void {
+const authKey = Symbol.for('medmemory.authInterceptors');
+type AuthClient = AxiosInstance & { [authKey]?: AuthHandlers };
+
+export function setupInterceptors(client: AuthClient): AuthHandlers {
+  const existing = client[authKey];
+  if (existing) return existing;
+
+  const handlers: AuthHandlers = {};
+
   client.interceptors.request.use(
     (config) => attachAccessToken(config),
     (error: AxiosError) => Promise.reject(error),
@@ -53,12 +61,21 @@ export function setupInterceptors(client: AxiosInstance): void {
       const apiError = parseApiError(error);
 
       if (apiError.status === 401 && !error.config?.skipAuth) {
-        await handleUnauthorized();
+        const logout = handlers.onUnauthorized;
+        if (logout && !handlers.pending) {
+          handlers.pending = Promise.resolve().then(logout).finally(() => {
+            handlers.pending = undefined;
+          });
+        }
+        await handlers.pending;
       }
 
       return Promise.reject(apiError);
     },
   );
+
+  client[authKey] = handlers;
+  return handlers;
 }
 
 export { ApiError };
