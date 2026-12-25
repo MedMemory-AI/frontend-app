@@ -8,6 +8,7 @@ import {
   type MeProfileData,
   type RegisterRequest,
 } from '../api/auth';
+import { setUnauthorizedHandler } from '../api/client';
 import { isApiError } from '../api/errors';
 import { clearTokens, getAccessToken, getStoredUser, setAccessToken, setStoredUser } from '../api/tokenStorage';
 import type { User } from '../types';
@@ -217,3 +218,5 @@ export const useAuthStore = create<AuthStore>((set) => ({
     });
   },
 }));
+
+setUnauthorizedHandler(() => useAuthStore.getState().logout());

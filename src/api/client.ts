@@ -14,6 +14,10 @@ export const apiClient = axios.create({
   },
 });
 
-setupInterceptors(apiClient);
+const authHandlers = setupInterceptors(apiClient);
+
+export function setUnauthorizedHandler(handler: () => Promise<void>): void {
+  authHandlers.onUnauthorized = handler;
+}
 
 export type ApiClient = typeof apiClient;
